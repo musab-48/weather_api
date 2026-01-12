@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Frontend-Backend Connection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-card {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+            padding: 10px;
+            background: #d4edda;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+            padding: 10px;
+            background: #f8d7da;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .info {
+            background: #d1ecf1;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        button {
+            background: #4A90E2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #357ABD;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Frontend-Backend Connection Test</h1>
+    
+    <div class="test-card">
+        <h2>1. Backend Status Check</h2>
+        <button onclick="testBackend()">Test Backend API</button>
+        <div id="backendResult"></div>
+    </div>
+
+    <div class="test-card">
+        <h2>2. Test Registration (Signup)</h2>
+        <input type="text" id="testName" placeholder="Full Name" value="Test User"><br><br>
+        <input type="email" id="testEmail" placeholder="Email" value="test123@example.com"><br><br>
+        <input type="password" id="testPassword" placeholder="Password" value="test123"><br><br>
+        <button onclick="testSignup()">Test Signup API</button>
+        <div id="signupResult"></div>
+    </div>
+
+    <div class="test-card">
+        <h2>3. Test Login</h2>
+        <input type="email" id="loginEmail" placeholder="Email" value="admin@weather.com"><br><br>
+        <input type="password" id="loginPassword" placeholder="Password" value="admin123"><br><br>
+        <button onclick="testLogin()">Test Login API</button>
+        <div id="loginResult"></div>
+    </div>
+
+    <div class="test-card">
+        <h2>4. Test Weather API</h2>
+        <input type="text" id="weatherCity" placeholder="City" value="London"><br><br>
+        <button onclick="testWeather()">Test Weather API</button>
+        <div id="weatherResult"></div>
+    </div>
+
+    <div class="test-card">
+        <h2>Configuration</h2>
+        <div class="info">
+            <strong>API Base URL:</strong> <span id="apiBase"></span><br>
+            <strong>Current Page URL:</strong> <span id="currentUrl"></span>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost/weather_api/backend';
+        
+        document.getElementById('apiBase').textContent = API_BASE;
+        document.getElementById('currentUrl').textContent = window.location.href;
+
+        async function testBackend() {
+            const resultDiv = document.getElementById('backendResult');
+            resultDiv.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/index.php`);
+                const data = await response.json();
+                
+                if (data.status) {
+                    resultDiv.innerHTML = `<div class="success">✅ SUCCESS: ${data.message}</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Failed: ${data.message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ ERROR: ${error.message}<br>
+                    Make sure Apache is running and the backend path is correct.</div>`;
+            }
+        }
+
+        async function testSignup() {
+            const resultDiv = document.getElementById('signupResult');
+            const name = document.getElementById('testName').value;
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            
+            resultDiv.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/signup.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ full_name: name, email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.status) {
+                    resultDiv.innerHTML = `<div class="success">✅ SUCCESS: ${data.message}</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Failed: ${data.message}</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ ERROR: ${error.message}</div>`;
+            }
+        }
+
+        async function testLogin() {
+            const resultDiv = document.getElementById('loginResult');
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            resultDiv.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.status) {
+                    resultDiv.innerHTML = `<div class="success">✅ SUCCESS: Login successful!</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Failed: ${data.message}</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ ERROR: ${error.message}</div>`;
+            }
+        }
+
+        async function testWeather() {
+            const resultDiv = document.getElementById('weatherResult');
+            const city = document.getElementById('weatherCity').value;
+            
+            resultDiv.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/weather/get_weather.php?city=${encodeURIComponent(city)}`);
+                const data = await response.json();
+                
+                if (data.status) {
+                    resultDiv.innerHTML = `<div class="success">✅ SUCCESS: Weather data retrieved!</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Failed: ${data.message}</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ ERROR: ${error.message}<br>
+                    Make sure your OpenWeatherMap API key is set in backend/config/api_config.php</div>`;
+            }
+        }
+
+        // Auto-test backend on load
+        window.onload = function() {
+            testBackend();
+        };
+    </script>
+</body>
+</html>
+
